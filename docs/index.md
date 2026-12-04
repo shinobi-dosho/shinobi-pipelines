@@ -1,8 +1,8 @@
 # shinobi-pipelines
 
 Shared building blocks for config-driven, worker-based pipeline applications
-on Shinobi: run reporting, the HTML report and its section layout, and the
-connection layer that nests worker recipes and wires them together.
+on Shinobi: the HTML report, its remote server and the section layout it
+reads.
 
 ```{toctree}
 :maxdepth: 2

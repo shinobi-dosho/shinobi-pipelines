@@ -12,10 +12,10 @@ Everyone taking part is expected to follow the
 Our core philosophy: **avoid unnecessary complexity like the plague**.
 
 This library holds what config-driven, worker-based pipelines on Shinobi have
-in common: run reporting, the HTML report and its section layout, and the layer
-that nests worker recipes and wires them together. It does **not** schedule,
-cache, run steps or define cabs -- that is Shinobi and Dosho -- and it holds
-nothing specific to one instrument or pipeline. A feature that only one
+in common, starting with the HTML report, its remote server and the section
+layout it reads. It does **not** schedule, cache, run steps, format Shinobi's
+own logs or define cabs -- that is Shinobi and Dosho -- and it holds nothing
+specific to one instrument or pipeline. A feature that only one
 application needs belongs in that application.
 
 See **[`AGENTS.md`](https://github.com/shinobi-dosho/shinobi-pipelines/blob/main/AGENTS.md)**

@@ -2,13 +2,14 @@
 
 Read this before changing anything structural. `shinobi-pipelines` is a
 library for building config-driven, worker-based pipeline applications on
-Shinobi (`stimela-ninja`). It holds what such pipelines have in common --
-run reporting, the HTML report, the section layout and the connection layer
-that nests worker recipes in one top-level recipe -- so that each pipeline
-does not carry its own copy.
+Shinobi (`stimela-ninja`). It holds what such pipelines have in common, so
+that each does not carry its own copy. It starts with the HTML report, its
+remote server and the section layout the report reads. Other shared pieces,
+such as the layer that nests worker recipes in one top-level recipe, come in
+only once a second pipeline shows it would reuse them.
 
 The mistake it exists to make impossible: two pipelines each carrying their
-own drifting copy of the same report and wiring code.
+own drifting copy of the same report code.
 
 Organisation-wide conventions live in
 [`shinobi-dosho/.github`](https://github.com/shinobi-dosho/.github/blob/main/AGENTS.md) -- this file states what is
@@ -29,13 +30,16 @@ Not here, and where it belongs instead:
 - **Scheduling, step backends, caching, snapshots of mutated data, the
   recipe graph itself** -- Shinobi (`stimela-ninja`). This library builds
   ordinary Shinobi recipes; it does not extend the engine.
+- **Anything that mirrors Shinobi's internals** -- its log formats, its step
+  runner, its cache layout -- Shinobi. Code that has to track another
+  package's private details belongs in that package.
 - **Cab schemas and tool images** -- Dosho.
 - **Anything about a particular instrument or data format** -- the
   application. Measurement-set helpers, calibration, imaging builders, worker
   schemas and the workers themselves stay in the application. Nothing here
   may import an application.
-- **Run-time references between steps.** Keys such as `ms_from` are resolved
-  while the recipe is built, into explicit `InputRef`/`OutputRef` wiring.
+- **Run-time references between steps.** Anything this library adds to a
+  recipe is explicit `InputRef`/`OutputRef` wiring or a declared step.
   Shinobi leaves string references between steps out on purpose; so does
   this library.
 
@@ -49,32 +53,42 @@ Nothing has moved in yet. The target shape is:
 
 | Module | Owns |
 | --- | --- |
-| `profile.py` | the application profile: name, logger, log and cache directory names, section layout, auto-wire field table, report panel readers |
-| `workers.py` | worker registry and the `build_recipe(config)` contract |
-| `config.py` | the ordered-section pipeline YAML parser |
-| `wiring.py` | `build_pipeline`: nesting, auto-wiring, `*_from` keys, scatter propagation |
-| `layout.py` | the `{output}/{section}` directory convention |
-| `runlog.py` | progress lines, failure reports, run log |
-| `report/` | product collection, HTML rendering, panel registry, report steps, the report server |
+| `report/serve.py` | the report server, run on the remote host |
+| `report/client.py` | the client that starts the server over ssh and forwards it |
+| `report/collect.py` | reading a section's plots, panels and products |
+| `report/render.py` | HTML rendering |
+| `report/preview.py` | the containerised FITS preview step, alone in its module |
+| `report/steps.py` | `add_report`: the preview and render steps for a recipe |
+| `layout.py`, `layout_rt.py` | the `{output}/{section}` convention and the step that names run-time products |
 
 Invariants that are easy to break by accident:
 
 - **Dependencies point one way.** This package depends on Shinobi;
-  applications depend on this package. Shinobi and Dosho never import it, and
-  it never imports an application.
-- **The application describes itself once**, in its profile. Shared code
-  reads the profile; a hard-coded application name, path or field table in
-  this package is a bug.
-- **Light core.** Importing the package pulls in neither Shinobi nor a
-  numeric stack (`tests/test_smoke.py` holds this). FITS previews and CARTA
-  support go behind extras.
-- **The report server stays standard-library only.** It runs under the remote
-  host's system Python, where nothing else is installed.
-- **Recipe shape never depends on the filesystem.** Data-dependent values
-  come from dispatch-time plan steps; fan-outs scatter over a planned list.
-- **Moves are refactors.** An application's command line, output tree and
-  report are unchanged when code it owned moves here. Once two pipelines depend on the section
-  layout, changing it is a breaking change.
+  applications depend on this package. Shinobi and Dosho never import it, it
+  never imports an application, and it uses only Shinobi's public API.
+- **Explicit arguments, no profile object.** Shared functions take what they
+  need as arguments: names, directory exclusions, panel readers, product
+  filters. Callables such as panel readers cannot be step parameters, so the
+  application owns the small host step that passes them to `render`.
+- **Containerised steps live alone.** A containerised step's module has no
+  same-package imports and no recipe-building code beside it, so Shinobi's
+  source-helper resolver returns `None` for it. That keeps the step's cache
+  identity to its own source, and keeps the module importable inside a tool
+  image where this library is not installed. Settings reach it as step
+  parameters.
+- **Cache keys are part of the contract.** Shinobi keys a function step on
+  its source. Moving a step here must not change its key: keep the body
+  byte-identical, and check against the application's recorded keys.
+- **Light core.** Importing the top-level package pulls in neither Shinobi
+  nor a numeric stack (`tests/test_smoke.py` holds this); modules that build
+  steps import Shinobi. FITS previews get numpy and astropy from their
+  container image, so no extra is needed.
+- **The report server stays standard-library only.** Its source is shipped to
+  the remote host and run under the system Python, where nothing else is
+  installed. Its settings arrive as argv.
+- **Moves are refactors.** An application's command line, output tree,
+  report and cache keys are unchanged when code it owned moves here. Once two
+  pipelines depend on the section layout, changing it is a breaking change.
 
 ## Tests describe behaviour, not construction
 

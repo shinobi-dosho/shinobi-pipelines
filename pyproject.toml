@@ -12,9 +12,9 @@ readme = "README.md"
 # packages carry, and mixing a lower one in a project that depends on them makes
 # the resolver unsatisfiable rather than merely awkward.
 requires-python = ">=3.11,<3.14"
-# Empty until code moves in. Phase 1 (run reporting, report server) is
-# standard-library only; stimela-ninja arrives with the first module that
-# imports `shinobi`, not before.
+# Empty until code moves in. The report server is standard-library only, but
+# the report steps import `shinobi`: stimela-ninja (which brings pydantic,
+# click and PyYAML) arrives with the first module that builds a step.
 dependencies = []
 
 [project.urls]

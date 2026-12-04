@@ -27,12 +27,9 @@ and credit you in the release notes if you'd like.
 
 ## Security posture
 
-The organisation-wide baselines below hold for this library. Two parts of it
-need a specific note:
+The organisation-wide baselines below hold for this library. One part of it
+needs a specific note:
 
-- **Pipeline configuration is data.** The YAML parser builds recipes from it;
-  it never evaluates expressions or imports modules named in it. A worker
-  reference must resolve to an entry the application registered.
 - **The report server** serves a directory of generated HTML over a Unix
   socket at mode 0600, for an ssh tunnel to forward. A loopback TCP port
   restricts by machine, not by user, and on a shared cluster node would hand a
