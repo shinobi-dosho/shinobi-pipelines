@@ -4,7 +4,7 @@ Read this before changing anything structural. `shinobi-pipelines` is a
 library for building config-driven, worker-based pipeline applications on
 Shinobi (`stimela-ninja`). It holds what such pipelines have in common, so
 that each does not carry its own copy. It starts with the HTML report, its
-remote server and the section layout the report reads. Other shared pieces,
+remote server and the output layout the report reads. Other shared pieces,
 such as the layer that nests worker recipes in one top-level recipe, come in
 only once a second pipeline shows it would reuse them.
 
@@ -59,7 +59,7 @@ Nothing has moved in yet. The target shape is:
 | `report/render.py` | HTML rendering |
 | `report/preview.py` | the containerised FITS preview step, alone in its module |
 | `report/steps.py` | `add_report`: the preview and render steps for a recipe |
-| `layout.py`, `layout_rt.py` | the `{output}/{section}` convention and the step that names run-time products |
+| `layout.py`, `layout_rt.py` | the output layout in `docs/layout.md`: path builders, the token builder and parser, and the step that names run-time products |
 
 Invariants that are easy to break by accident:
 
@@ -86,9 +86,15 @@ Invariants that are easy to break by accident:
 - **The report server stays standard-library only.** Its source is shipped to
   the remote host and run under the system Python, where nothing else is
   installed. Its settings arrive as argv.
-- **Moves are refactors.** An application's command line, output tree,
-  report and cache keys are unchanged when code it owned moves here. Once two
-  pipelines depend on the section layout, changing it is a breaking change.
+- **Moves are refactors, except adopting the layout.** An application's
+  command line, output tree, report and cache keys are unchanged when code
+  it owned moves here. The one exception is an application adopting the
+  output layout (`docs/layout.md`): that changes its output tree, and so its
+  cache keys, once and in its own pull request.
+- **The layout is a contract.** `docs/layout.md` is the specification and
+  the `layout` module its only implementation; nothing else builds or
+  parses those paths. Once two pipelines depend on it, changing it is a
+  breaking change.
 
 ## Tests describe behaviour, not construction
 
