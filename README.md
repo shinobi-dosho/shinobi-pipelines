@@ -2,7 +2,7 @@
 
 Shared building blocks for config-driven, worker-based pipeline applications on
 [Shinobi](https://github.com/shinobi-dosho/stimela-ninja): the HTML report,
-its remote server and the section layout it reads.
+its remote server and the output layout it reads.
 
 Shinobi schedules, caches and runs steps; Dosho supplies cabs and tool images.
 This library does neither. It holds what pipelines built on them have in
