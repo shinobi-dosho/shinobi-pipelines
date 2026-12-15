@@ -56,13 +56,44 @@ tree.
 ### One grammar for tokens
 
 A product that belongs to one slice of a scatter, or to one self-cal
-cycle, carries tokens between the section and the product name. Tokens:
+cycle, carries tokens between the section and the product name. A token is
+`{tag}_{value}`, and `-` separates tokens from each other and from what
+surrounds them:
 
-- come in one fixed order, the same for every application;
-- are tagged, so a reader knows which axis each one is;
-- pad integers to a fixed width (`c02`); cycle 0 means before
-  self-calibration;
-- never contain the separator; values are sanitised when built.
+```
+obs1-transform__2-field_J0408_6545-obsinfo.json
+obs1-selfcal-ms_obs1_J0410_cal-cycle_02-MFS-image.fits
+obs1-mosaic-mosaic_input                     no tokens: "mosaic" is not a tag
+```
+
+The tags, in the one order every application uses:
+
+| Tag | Value |
+| --- | --- |
+| `field` | the field's name |
+| `ms` | the measurement set's file name, without `.ms` |
+| `cycle` | the self-calibration cycle, padded to two digits; `cycle_00` means before self-calibration |
+
+A name carries only the tokens that apply to it, each at most once.
+`cycle` stays last, so that a slice's cycles sort together. A new axis is
+added here, before `cycle`, when a pipeline needs it. Names without the new
+tag do not change.
+
+**Values.** A value keeps ASCII letters, digits, `.`, `+` and `_`; every
+other character becomes `_`. So `J0408-6545` is written `J0408_6545`, and
+`J0408+6545` stays distinct from it. An empty value is an error.
+
+This loses information: `A-1` and `A_1` both become `A_1`, and one slice
+would overwrite the other. Where the full list of slices is known, two
+values that become the same token are an error. A step that sees only its
+own slice cannot detect this. The original value comes from Shinobi's run
+manifest, never from the file name.
+
+**Parsing.** The parser is given the prefix and the section, because both
+may contain `-`. After them it reads tokens until the first piece that does
+not start with a known tag and `_`; that piece and everything after it are
+the product. The builder therefore refuses a product name that starts like a
+token, such as `field_map.fits`.
 
 The `layout` module holds one builder and one parser for this grammar.
 The report and any archive step recover a product's axes with the parser,
@@ -124,7 +155,6 @@ duplicate them.
 
 ## Open points
 
-- The exact token syntax: the separator, the tags and their order.
 - The run manifest is written only when provenance is on, which also
   pins container images by digest. The report needs the manifest without
   the pinning; that is a request to Shinobi.
