@@ -1,7 +1,7 @@
 # shinobi-pipelines
 
 Shared building blocks for config-driven, worker-based pipeline applications
-on Shinobi: the HTML report, its remote server and the section layout it
+on Shinobi: the HTML report, its remote server and the output layout it
 reads.
 
 ```{toctree}
@@ -9,6 +9,7 @@ reads.
 :caption: Contents
 
 installation
+layout
 api
 contributing
 ```
