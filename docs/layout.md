@@ -1,6 +1,6 @@
 # Output layout
 
-Status: draft. Nothing implements it yet; the `layout` module, the
+Status: draft. The `layout` module implements its paths and names; the
 run-time naming step and the report will be written against it.
 
 This page specifies where a pipeline built on this library puts what it
@@ -36,6 +36,9 @@ A section's directory is named after its instance: the section name, or
 `name__N` for its Nth repeat, numbered by execution order. Everything
 about a section sits under a path that contains that name: its products,
 its plots and the link to its report page.
+
+A section cannot be named `report` or `index`, or start with `logs` or a
+dot. Those names belong to the rest of the tree.
 
 Grouping by section rather than by product type means a repeated section
 can never overwrite the products of an earlier one, and a reader can find

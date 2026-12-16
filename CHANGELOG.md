@@ -9,3 +9,5 @@ to [Semantic Versioning](https://semver.org/).
 ### Added
 
 - Initial project skeleton.
+- `layout`: path builders for the output layout, and the builder and parser for
+  product names.
