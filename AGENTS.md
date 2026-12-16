@@ -49,7 +49,7 @@ anticipation.
 
 ## Architecture
 
-Nothing has moved in yet. The target shape is:
+`layout.py` exists; nothing else has moved in yet. The target shape is:
 
 | Module | Owns |
 | --- | --- |
