@@ -7,4 +7,9 @@
 
 .. automodule:: shinobi_pipelines.layout
    :members:
+
+.. automodule:: shinobi_pipelines.report.client
+   :members:
+
+.. automodule:: shinobi_pipelines.report.serve
 ```
