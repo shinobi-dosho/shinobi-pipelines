@@ -158,9 +158,6 @@ duplicate them.
 
 ## Open points
 
-- The run manifest is written only when provenance is on, which also
-  pins container images by digest. The report needs the manifest without
-  the pinning; that is a request to Shinobi.
 - Whether a self-calibration cycle is a token within a section, a section
   repeat or a Shinobi loop iteration. The layout supports all three; the
   first pipeline with cycles will show which is natural.
