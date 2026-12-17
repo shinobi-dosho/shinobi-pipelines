@@ -309,6 +309,12 @@ def serve_report(
         # no visible reason.
         "-o",
         "ExitOnForwardFailure=yes",
+        # Never through a shared connection (`ControlMaster` in the user's ssh
+        # config): its master would own the forwards, keep listening on the
+        # local ports after this session ends, and make the next run's
+        # `--report-port` fail as already in use.
+        "-o",
+        "ControlPath=none",
         # To a Unix socket, not 127.0.0.1: loopback restricts by machine, not
         # by user, and would serve the tree (and CARTA's token with it) to
         # every account on the host. See `report.serve`.

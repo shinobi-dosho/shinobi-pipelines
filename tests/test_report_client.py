@@ -116,6 +116,8 @@ def test_report_tunnel_forwards_a_port_and_serves_the_directory(monkeypatch):
         "ssh",
         "-o",
         "ExitOnForwardFailure=yes",
+        "-o",
+        "ControlPath=none",
         "-L",
         f"9111:{sock}",
         "--",
@@ -154,6 +156,20 @@ def test_the_forward_failure_is_fatal_rather_than_a_silent_dead_tunnel(monkeypat
     _stub_serve(monkeypatch, captured)
     _serve()
     assert "ExitOnForwardFailure=yes" in captured["argv"]
+
+
+def test_the_tunnel_never_joins_a_shared_connection(monkeypatch):
+    """With `ControlMaster` in the user's ssh config, forwards made through a
+    shared connection belong to its master and outlive the session: the next
+    run finds its local port taken. The serving session opts out; the probe,
+    which forwards nothing, may share."""
+    captured: dict = {}
+    _stub_serve(monkeypatch, captured)
+    _serve()
+    argv = captured["argv"]
+    i = argv.index("ControlPath=none")
+    assert argv[i - 1] == "-o"
+    assert i < argv.index("-L")
 
 
 def test_what_a_user_sees_while_serving(monkeypatch, capsys):

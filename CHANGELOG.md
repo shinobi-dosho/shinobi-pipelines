@@ -17,6 +17,8 @@ to [Semantic Versioning](https://semver.org/).
   later) with its settings as argv.
 - `report.client`: `serve_report`, moved from caracal2's `--remote-report`.
   It starts the server over ssh and forwards a local port to it. Unlike
-  caracal2, both ssh calls put `--` before the host.
+  caracal2, both ssh calls put `--` before the host, and the serving session
+  never joins a shared ssh connection (`ControlMaster`), whose master would
+  keep its forwarded ports after the session ends.
 - `click` (>=8.5.1) as the first runtime dependency, for the client's output
   and errors.
