@@ -16,6 +16,7 @@ to [Semantic Versioning](https://semver.org/).
   beside a CARTA backend, and runs on the remote's system `python3` (3.7 or
   later) with its settings as argv.
 - `report.client`: `serve_report`, moved from caracal2's `--remote-report`.
-  It starts the server over ssh and forwards a local port to it.
+  It starts the server over ssh and forwards a local port to it. Unlike
+  caracal2, both ssh calls put `--` before the host.
 - `click` (>=8.5.1) as the first runtime dependency, for the client's output
   and errors.

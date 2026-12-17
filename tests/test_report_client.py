@@ -118,6 +118,7 @@ def test_report_tunnel_forwards_a_port_and_serves_the_directory(monkeypatch):
         "ExitOnForwardFailure=yes",
         "-L",
         f"9111:{sock}",
+        "--",
         "kudu",
     ]
     # directory, socket, CARTA port, CARTA base, CARTA command, app name
@@ -129,10 +130,23 @@ def test_the_probe_is_sent_the_socket_directory_unexpanded(monkeypatch):
     _stub_serve(monkeypatch, captured)
     _serve()
     probe = captured["probe"]
-    assert probe[:2] == ["ssh", "kudu"]
+    assert probe[:3] == ["ssh", "--", "kudu"]
     assert _helper_args(probe) == ["--probe", "/data/w/output", "0", "", "~/.app/sockets"]
     # quoted, so the remote shell leaves `~` for the server to expand
     assert probe[-1].endswith(" '~/.app/sockets'")
+
+
+def test_the_host_cannot_be_read_as_an_ssh_option(monkeypatch):
+    """`--` ends ssh's option parsing in both calls, so a host such as
+    `-oProxyCommand=...` is a destination ssh cannot resolve, not a command
+    it runs."""
+    captured: dict = {}
+    _stub_serve(monkeypatch, captured)
+    host = "-oProxyCommand=touch /tmp/owned"
+    client.serve_report(host, "/data/w/output", socket_dir="~/.app/sockets", app_name="app")
+    assert captured["probe"][:3] == ["ssh", "--", host]
+    assert captured["argv"][-3:-1] == ["--", host]
+    assert captured["argv"].index("--") == len(captured["argv"]) - 3
 
 
 def test_the_forward_failure_is_fatal_rather_than_a_silent_dead_tunnel(monkeypatch):
@@ -343,9 +357,9 @@ def _stand_ins(bin_dir: Path) -> None:
     ssh = bin_dir / "ssh"
     ssh.write_text(
         "#!/bin/sh\n"
-        "# drop ssh's options (each takes a value), then the host\n"
-        'while [ "${1#-}" != "$1" ]; do shift 2; done\n'
-        "shift\n"
+        "# drop ssh's options, then '--' and the host\n"
+        'while [ "$1" != "--" ]; do shift; done\n'
+        "shift 2\n"
         'exec sh -c "$1"\n'
     )
     python3 = bin_dir / "python3"

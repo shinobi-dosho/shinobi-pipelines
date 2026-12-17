@@ -97,7 +97,11 @@ def _probe_remote(
     """
     command = _helper_argv("--probe", directory, ports, carta_name or "", socket_dir)
     try:
-        out = subprocess.run(["ssh", host, command], capture_output=True, text=True, timeout=60)
+        # `--` ends ssh's own option parsing, so `host` can only ever be read
+        # as the destination, never as an option.
+        out = subprocess.run(
+            ["ssh", "--", host, command], capture_output=True, text=True, timeout=60
+        )
     except (OSError, subprocess.TimeoutExpired) as exc:
         raise click.ClickException(f"cannot reach {host}: {exc}") from None
     if out.returncode != 0:
@@ -324,6 +328,8 @@ def serve_report(
             )
         argv += ["-L", f"{carta_local}:127.0.0.1:{probe.ports[0]}"]
     argv += [
+        # `--` ends ssh's own option parsing: `host` is the destination.
+        "--",
         host,
         _helper_argv(
             directory,
