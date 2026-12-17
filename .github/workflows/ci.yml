@@ -7,6 +7,8 @@ on:
   pull_request:
     branches:
       - main
+  # So that publish.yml can run this suite before it builds.
+  workflow_call:
 
 permissions:
   contents: read

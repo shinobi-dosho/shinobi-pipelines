@@ -1,9 +1,13 @@
 name: Publish to PyPI
 
 # Release-triggered, matching the rest of the organisation: the maintainer bumps
-# `version` in pyproject.toml and publishes a GitHub Release. CI runs first --
-# a release that cannot pass its own test suite should not reach PyPI, and PyPI
-# does not allow a version to be re-uploaded even after deletion.
+# the version (pyproject.toml and CITATION.cff), tags `v<version>` and publishes
+# a GitHub Release from the tag. CI runs first -- a release that cannot pass its
+# own test suite should not reach PyPI, and PyPI does not allow a version to be
+# re-uploaded even after deletion.
+#
+# `workflow_dispatch` is a dry run: it tests, builds and smoke-tests the wheel,
+# and stops before the publish job.
 on:
   release:
     types: [published]
@@ -21,27 +25,104 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # PyPI publishes are one-way, so a version that disagrees with the tag or
+      # with the citation fails here, before anything is built.
+      - name: Check versions agree
+        run: |
+          python3 - <<'PY'
+          import os
+          import tomllib
+
+          with open("pyproject.toml", "rb") as stream:
+              version = tomllib.load(stream)["project"]["version"]
+          with open("CITATION.cff") as stream:
+              citation = next(
+                  line.split(":", 1)[1].strip().strip('"')
+                  for line in stream
+                  if line.startswith("version:")
+              )
+          print(f"pyproject={version} citation={citation}")
+          errors = []
+          if citation != version:
+              errors.append(f"CITATION.cff says {citation}")
+          if os.environ["GITHUB_EVENT_NAME"] == "release":
+              tag = os.environ["GITHUB_REF_NAME"]
+              print(f"tag={tag}")
+              if tag != f"v{version}":
+                  errors.append(f"the release tag is {tag}")
+          if errors:
+              raise SystemExit(f"pyproject.toml says {version}, but " + "; ".join(errors))
+          PY
+
+      # No cache in a release build: a poisoned cache entry would end up in the
+      # artifacts that go to PyPI.
       - uses: astral-sh/setup-uv@v7
         with:
-          enable-cache: true
+          enable-cache: false
+
       - name: Build sdist and wheel
-        run: uv build
-      - uses: actions/upload-artifact@v4
+        run: |
+          rm -rf dist
+          uv build
+
+      - name: Check metadata
+        run: uvx twine check --strict dist/*
+
+      - uses: actions/upload-artifact@v7
         with:
           name: dist
           path: dist/
 
-  publish:
+  # Installs the built wheel, not the checkout, in a fresh environment and
+  # imports it from outside the source tree: this is what catches a module
+  # missing from the wheel.
+  wheel-smoke:
     needs: build
     runs-on: ubuntu-latest
-    environment: pypi
-    # Trusted publishing: no API token stored in the repo. Configure the
-    # publisher once at https://pypi.org/manage/account/publishing/
-    permissions:
-      id-token: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: dist
           path: dist/
+
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: false
+
+      - name: Install and import the wheel
+        run: |
+          uv venv --python 3.11 "$RUNNER_TEMP/wheel"
+          uv pip install --python "$RUNNER_TEMP/wheel/bin/python" dist/*.whl
+          cd "$RUNNER_TEMP"
+          "$RUNNER_TEMP/wheel/bin/python" - <<'PY'
+          import sys
+          from importlib.metadata import version
+
+          import shinobi_pipelines
+          from shinobi_pipelines import layout
+
+          assert shinobi_pipelines.__file__.startswith(sys.prefix), shinobi_pipelines.__file__
+          assert layout.product_name is not None
+          print(f"shinobi-pipelines {version('shinobi-pipelines')} from {shinobi_pipelines.__file__}")
+          PY
+
+  publish:
+    needs: [build, wheel-smoke]
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    # Trusted publishing: no API token is stored anywhere. PyPI accepts an
+    # upload only from this workflow file in this environment, and the
+    # environment accepts only `v*` tags.
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+
       - uses: pypa/gh-action-pypi-publish@release/v1

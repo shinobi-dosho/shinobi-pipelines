@@ -126,9 +126,19 @@ in the PR description — see
 ## Versioning and releases
 
 The project follows [Semantic Versioning](https://semver.org/). **Contributors
-don't cut releases** — that's a maintainer task. The maintainer bumps `version`
-in `pyproject.toml` and publishes a GitHub Release, which triggers the publish
-workflow to build and upload to PyPI.
+don't cut releases** — that's a maintainer task:
+
+1. Set the new `version` in `pyproject.toml` and `CITATION.cff`, and move the
+   `[Unreleased]` entries in `CHANGELOG.md` under it.
+2. Run the publish workflow by hand (Actions → Publish to PyPI → Run
+   workflow). That is a dry run: it tests, builds and installs the wheel, and
+   publishes nothing.
+3. Publish a GitHub Release from a new tag `v<version>`, marked as a
+   pre-release for a beta. The workflow checks that the tag, `pyproject.toml`
+   and `CITATION.cff` agree, then uploads to PyPI through trusted publishing.
+
+PyPI never accepts the same version twice, even after a deletion, so a
+mistake after step 3 means a new version.
 
 ## License
 
