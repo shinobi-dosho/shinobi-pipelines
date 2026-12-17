@@ -98,6 +98,16 @@ not start with a known tag and `_`; that piece and everything after it are
 the product. The builder therefore refuses a product name that starts like a
 token, such as `field_map.fits`.
 
+### A cycle is named by where it runs
+
+A self-calibration cycle that runs inside one section, such as a worker
+that iterates calibration and imaging itself, puts the `cycle` token in
+its products' names. A cycle made of whole sections (`calibrate`,
+`image`, `calibrate__2`, `image__2`, ...) is a section repeat, and the
+section instance already names it. If Shinobi gains loops, a loop
+iteration is named by the same rule: an iteration inside a section is a
+token, an iteration of sections is a repeat.
+
 The `layout` module holds one builder and one parser for this grammar.
 The report and any archive step recover a product's axes with the parser,
 never with their own patterns.
@@ -156,8 +166,3 @@ duplicate them.
   Shinobi's run manifest, which records every step's resolved inputs and
   outputs, rather than guessing from modification times.
 
-## Open points
-
-- Whether a self-calibration cycle is a token within a section, a section
-  repeat or a Shinobi loop iteration. The layout supports all three; the
-  first pipeline with cycles will show which is natural.
