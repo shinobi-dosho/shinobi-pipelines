@@ -68,7 +68,9 @@ def test_stem_is_what_a_tool_adding_its_own_suffix_needs():
     assert parsed == layout.ProductName("MFS-image.fits", ms="a", cycle=1)
 
 
-@pytest.mark.parametrize("product", ["field_map.fits", "ms_list.txt", "cycle_02", "", "a/b.fits"])
+@pytest.mark.parametrize(
+    "product", ["field_map.fits", "ms_list.txt", "cycle_02", "", "a/b.fits", "-image.fits"]
+)
 def test_products_that_could_not_be_read_back_are_refused(product):
     with pytest.raises(ValueError, match="product name"):
         layout.product_name("obs1", "selfcal", product)
@@ -119,6 +121,22 @@ def test_sections_that_clash_with_the_tree_are_refused(section):
 def test_slices_that_would_overwrite_each_other_are_refused(tag, values, token):
     with pytest.raises(ValueError, match=token):
         layout.check_distinct(tag, values)
+
+
+def test_the_naming_version_changes_with_the_names():
+    # The run-time naming step takes NAMING_VERSION as an input, so that a
+    # change to the names written here re-keys it. If one of these names or
+    # paths has to change, bump NAMING_VERSION and change this test with it.
+    assert layout.NAMING_VERSION == 1
+    assert layout.section_dir("out", "selfcal") == Path("out/selfcal")
+    assert layout.plots_dir("out", "selfcal") == Path("out/selfcal/plots")
+    assert layout.name_stem("obs1", "selfcal", field="J0408-6545", ms="/d/a.ms", cycle=2) == (
+        "obs1-selfcal-field_J0408_6545-ms_a-cycle_02"
+    )
+    assert layout.name_stem("obs1", "selfcal", field="3C 286+x.1", ms="/d/b.c.ms", cycle=0) == (
+        "obs1-selfcal-field_3C_286+x.1-ms_b.c-cycle_00"
+    )
+    assert layout.product_name("obs1", "selfcal", "image.fits") == "obs1-selfcal-image.fits"
 
 
 def test_distinct_slices_are_accepted():

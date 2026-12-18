@@ -8,6 +8,9 @@
 .. automodule:: shinobi_pipelines.layout
    :members:
 
+.. automodule:: shinobi_pipelines.layout_rt
+   :members:
+
 .. automodule:: shinobi_pipelines.report.client
    :members:
 

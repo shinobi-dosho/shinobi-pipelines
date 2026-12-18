@@ -13,10 +13,10 @@ readme = "README.md"
 # the resolver unsatisfiable rather than merely awkward.
 requires-python = ">=3.11,<3.14"
 # click is for the report client's output and errors; the report server is
-# standard-library only. The report steps import `shinobi`: stimela-ninja
-# (which brings pydantic, click and PyYAML) arrives with the first module that
-# builds a step. The floor is the one stimela-ninja declares.
-dependencies = ["click>=8.5.1"]
+# standard-library only. stimela-ninja and pydantic are for the modules that
+# build steps (`layout_rt`); importing the top-level package or `layout` pulls
+# in neither (tests/test_smoke.py).
+dependencies = ["click>=8.5.1", "stimela-ninja>=0.2.0b1", "pydantic>=2.14.4"]
 
 [project.urls]
 Homepage = "https://github.com/shinobi-dosho/shinobi-pipelines"
@@ -24,6 +24,12 @@ Documentation = "https://shinobi-pipelines.readthedocs.io"
 Repository = "https://github.com/shinobi-dosho/shinobi-pipelines"
 "Issue Tracker" = "https://github.com/shinobi-dosho/shinobi-pipelines/issues"
 Changelog = "https://github.com/shinobi-dosho/shinobi-pipelines/blob/main/CHANGELOG.md"
+
+# Shinobi from its main branch, as caracal2 takes it. uv resolves this library
+# and Shinobi together for caracal2 and refuses two sources for one package, so
+# this line must stay spelled exactly as caracal2's. uv.lock pins the commit.
+[tool.uv.sources]
+stimela-ninja = { git = "https://github.com/shinobi-dosho/stimela-ninja.git", branch = "main" }
 
 [build-system]
 requires = ["hatchling"]

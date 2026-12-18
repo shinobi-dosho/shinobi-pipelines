@@ -87,9 +87,14 @@ jobs:
       #
       # Same two commands as `.githooks/pre-commit`, so a clean commit and a
       # green job mean the same thing.
+      #
+      # The git-source packages are excluded by name: the lock pins commits,
+      # not PyPI releases, and pip-audit errors on a git URL requirement. Their
+      # own dependencies stay in the export and are audited.
       - name: Export locked dependencies
         run: |
           uv export --frozen --no-emit-project --no-default-groups --no-hashes \
+            --no-emit-package stimela-ninja --no-emit-package dosho \
             --format requirements-txt -o requirements-audit.txt
           cat requirements-audit.txt
 

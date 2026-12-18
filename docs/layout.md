@@ -1,7 +1,8 @@
 # Output layout
 
-Status: draft. The `layout` module implements its paths and names; the
-run-time naming step and the report will be written against it.
+Status: draft. The `layout` module implements its paths and names, and
+`layout_rt` names products at run time; the report will be written against
+it.
 
 This page specifies where a pipeline built on this library puts what it
 produces. Applications and the report get every path from the `layout`
@@ -96,7 +97,8 @@ manifest, never from the file name.
 may contain `-`. After them it reads tokens until the first piece that does
 not start with a known tag and `_`; that piece and everything after it are
 the product. The builder therefore refuses a product name that starts like a
-token, such as `field_map.fits`.
+token, such as `field_map.fits`. It also refuses one that starts with `-`,
+since the builder writes the `-` before the product itself.
 
 ### A cycle is named by where it runs
 

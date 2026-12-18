@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import NamedTuple
 
 __all__ = [
+    "NAMING_VERSION",
     "ProductName",
     "check_distinct",
     "name_stem",
@@ -26,6 +27,13 @@ __all__ = [
     "report_page",
     "section_dir",
 ]
+
+#: The version of the names this module writes. A step that names products at
+#: run time (`layout_rt`) takes it as an input, so that its cache key changes
+#: when the names do. Bump it when this module would write a different path
+#: or name for arguments it accepts today; a new tag, which leaves names
+#: without it unchanged, does not need a bump.
+NAMING_VERSION = 1
 
 # In the order they appear in a name. `cycle` stays last.
 _TAGS = ("field", "ms", "cycle")
@@ -186,6 +194,10 @@ def _check_prefix(prefix: str) -> None:
 def _check_product(product: str) -> None:
     if not product or "/" in product:
         raise ValueError(f"not a product name: {product!r}")
+    if product.startswith("-"):
+        raise ValueError(
+            f"product name {product!r} starts with '-'; the layout adds the '-' itself"
+        )
     for tag in _TAGS:
         if product.startswith(f"{tag}_"):
             raise ValueError(f"product name {product!r} starts like a {tag!r} token")
