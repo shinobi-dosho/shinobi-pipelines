@@ -1,11 +1,11 @@
 """Smoke tests.
 
 Deliberately thin. They hold the import-weight properties in AGENTS.md: the
-top-level package imports without pulling in Shinobi or a numeric stack, and
-the report server -- which runs on a remote host where nothing is installed --
-imports nothing beyond the standard library, not even click by way of
-`report/__init__.py`. See AGENTS.md, "Tests describe behaviour, not
-construction".
+top-level package, the report reader and the renderer import without pulling
+in Shinobi or a numeric stack, and the report server -- which runs on a remote
+host where nothing is installed -- imports nothing beyond the standard library,
+not even click by way of `report/__init__.py`. See AGENTS.md, "Tests describe
+behaviour, not construction".
 """
 
 import subprocess
@@ -28,6 +28,20 @@ def test_import_is_light():
         "import sys, shinobi_pipelines, shinobi_pipelines.layout\n"
         "heavy = {'shinobi', 'pydantic', 'numpy', 'astropy', 'matplotlib'} & set(sys.modules)\n"
         "print(sorted(heavy))\n"
+    )
+    out = subprocess.run(
+        [sys.executable, "-c", code], capture_output=True, text=True, check=True
+    ).stdout
+    assert out.strip() == "[]"
+
+
+def test_the_report_reader_and_renderer_are_light():
+    # A fresh interpreter, as above. They run in the application's process,
+    # in a step that should not wait on a numeric stack to write HTML.
+    code = (
+        "import sys, shinobi_pipelines.report.collect, shinobi_pipelines.report.render\n"
+        "heavy = {'click', 'shinobi', 'pydantic', 'numpy', 'astropy', 'matplotlib'}\n"
+        "print(sorted(heavy & set(sys.modules)))\n"
     )
     out = subprocess.run(
         [sys.executable, "-c", code], capture_output=True, text=True, check=True

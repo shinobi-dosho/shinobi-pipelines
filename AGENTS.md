@@ -49,8 +49,9 @@ anticipation.
 
 ## Architecture
 
-`layout.py`, `layout_rt.py`, `report/serve.py` and `report/client.py` exist;
-the rest has not moved in yet. The target shape is:
+`layout.py`, `layout_rt.py`, `report/serve.py`, `report/client.py`,
+`report/collect.py` and `report/render.py` exist; the rest has not moved in
+yet. The target shape is:
 
 | Module | Owns |
 | --- | --- |

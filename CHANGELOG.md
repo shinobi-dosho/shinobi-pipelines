@@ -33,3 +33,16 @@ to [Semantic Versioning](https://semver.org/).
   stimela-ninja from its `main` branch, at the commit `uv.lock` pins. No
   tests run against a PyPI release of stimela-ninja: the publish workflow
   only installs the newest one with the wheel and imports `layout_rt`.
+- `report.collect`: reads a section's plots, panels and products from the
+  output layout, moved from caracal2's report. Plots and products are grouped
+  by the slice their name's tokens give, rather than by caracal2's guess from
+  shared leading words. What a product means stays the application's: it
+  passes panel readers and a product filter. The reader for the preview
+  step's image statistics is built in.
+- `report.render`: `write_report` writes the index and the section pages
+  into `report/` and links each page from its section's directory, with
+  every link starting `../` so a page works from either place. Unlike
+  caracal2, links are percent-encoded, so a product name with a space or `#`
+  no longer breaks its link, and pages carry no "worker" column.
+- `layout.report_index` and `layout.report_href`: the report's index page,
+  and the link to a file from a report page.

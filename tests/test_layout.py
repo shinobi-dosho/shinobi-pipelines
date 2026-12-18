@@ -11,8 +11,24 @@ def test_paths_match_the_documented_tree():
     assert layout.section_dir("out", "selfcal__2") == Path("out/selfcal__2")
     assert layout.plots_dir("out", "selfcal__2") == Path("out/selfcal__2/plots")
     assert layout.report_dir("out") == Path("out/report")
+    assert layout.report_index("out") == Path("out/report/index.html")
     assert layout.report_page("out", "selfcal__2") == Path("out/report/selfcal__2.html")
     assert layout.report_link("out", "selfcal__2") == Path("out/selfcal__2/selfcal__2-report.html")
+
+
+def test_report_links_start_from_the_output_and_are_encoded():
+    # A page is opened as report/{section}.html or as {section}/{section}-report.html,
+    # both one level below the output.
+    assert layout.report_href("out", "out/report/index.html") == "../report/index.html"
+    assert layout.report_href(Path("out"), Path("out/flag/plots/a b#1.png")) == (
+        "../flag/plots/a%20b%231.png"
+    )
+
+
+@pytest.mark.parametrize("target", ["elsewhere/a.png", "/out/a.png", "out/../a.png"])
+def test_report_links_outside_the_output_are_refused(target):
+    with pytest.raises(ValueError):
+        layout.report_href("out", target)
 
 
 # Each row: prefix, section, product, tokens given, file name, tokens read back.
