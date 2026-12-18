@@ -27,8 +27,8 @@ and credit you in the release notes if you'd like.
 
 ## Security posture
 
-The organisation-wide baselines below hold for this library. One part of it
-needs a specific note:
+The organisation-wide baselines below hold for this library. Two parts of it
+need a specific note:
 
 - **The report server** serves a directory of generated HTML over a Unix
   socket at mode 0600, for an ssh tunnel to forward. A loopback TCP port
@@ -37,6 +37,13 @@ needs a specific note:
   therefore never listens on TCP. The optional CARTA backend does listen on a
   loopback port, guarded by CARTA's own per-launch token, and runs only when
   the operator asks for it, with the command the operator configured.
+- **The report client** starts that server by sending this library's own
+  `report/serve.py` through ssh as base64 and running it on the remote's
+  `python3`. That is the one `exec` in this library, and it is of this
+  package's own file, never of content read. ssh hands its command to the
+  remote login shell as one string, so every argument in it is
+  `shlex`-quoted. The local end of the tunnel is a loopback TCP port with no
+  access control, open to every account on the local machine.
 
 The organisation-wide baselines, which hold unless a project says otherwise:
 

@@ -49,7 +49,8 @@ anticipation.
 
 ## Architecture
 
-`layout.py` exists; nothing else has moved in yet. The target shape is:
+`layout.py`, `report/serve.py` and `report/client.py` exist; the rest has not
+moved in yet. The target shape is:
 
 | Module | Owns |
 | --- | --- |
@@ -85,7 +86,8 @@ Invariants that are easy to break by accident:
   container image, so no extra is needed.
 - **The report server stays standard-library only.** Its source is shipped to
   the remote host and run under the system Python, where nothing else is
-  installed. Its settings arrive as argv.
+  installed. Its settings arrive as argv. That Python may be older than this
+  package's floor: `serve.py` is linted as Python 3.7 (`pyproject.toml`).
 - **Moves are refactors, except adopting the layout.** An application's
   command line, output tree, report and cache keys are unchanged when code
   it owned moves here. The one exception is an application adopting the
