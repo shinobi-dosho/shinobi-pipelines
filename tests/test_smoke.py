@@ -22,10 +22,11 @@ def test_version_matches_metadata():
 
 def test_import_is_light():
     # A fresh interpreter, so modules imported by pytest or other tests do not
-    # hide a heavy import.
+    # hide a heavy import. `layout` is held to the same: only `layout_rt`
+    # brings in Shinobi.
     code = (
-        "import sys, shinobi_pipelines\n"
-        "heavy = {'shinobi', 'numpy', 'astropy', 'matplotlib'} & set(sys.modules)\n"
+        "import sys, shinobi_pipelines, shinobi_pipelines.layout\n"
+        "heavy = {'shinobi', 'pydantic', 'numpy', 'astropy', 'matplotlib'} & set(sys.modules)\n"
         "print(sorted(heavy))\n"
     )
     out = subprocess.run(

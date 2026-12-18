@@ -49,8 +49,8 @@ anticipation.
 
 ## Architecture
 
-`layout.py`, `report/serve.py` and `report/client.py` exist; the rest has not
-moved in yet. The target shape is:
+`layout.py`, `layout_rt.py`, `report/serve.py` and `report/client.py` exist;
+the rest has not moved in yet. The target shape is:
 
 | Module | Owns |
 | --- | --- |
@@ -79,7 +79,11 @@ Invariants that are easy to break by accident:
   parameters.
 - **Cache keys are part of the contract.** Shinobi keys a function step on
   its source. Moving a step here must not change its key: keep the body
-  byte-identical, and check against the application's recorded keys.
+  byte-identical, and check against the application's recorded keys. The
+  run-time naming step (`layout_rt`) is keyed on its own body and inputs,
+  not on `layout`: a change to the names `layout` writes bumps
+  `layout.NAMING_VERSION`, and either change re-keys every step that reads
+  a name.
 - **Light core.** Importing the top-level package pulls in neither Shinobi
   nor a numeric stack (`tests/test_smoke.py` holds this); modules that build
   steps import Shinobi. FITS previews get numpy and astropy from their

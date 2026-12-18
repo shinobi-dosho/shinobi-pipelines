@@ -113,7 +113,11 @@ trap 'rm -f "$req"' EXIT
 # --frozen: audit the versions the lock pins, which are the versions CI installs
 # and the versions anyone who ran `uv sync` is running. Re-resolving here would
 # audit a set that may exist on no machine at all.
+#
+# The git-source packages are excluded by name, as in the CI job: pip-audit
+# errors on a git URL requirement. Their own dependencies are still audited.
 if ! uv export --quiet --frozen --no-emit-project --no-default-groups --no-hashes \
+    --no-emit-package stimela-ninja --no-emit-package dosho \
     --format requirements-txt -o "$req"; then
     echo "pre-commit: 'uv export' failed -- skipping dependency audit." >&2
     exit 0
@@ -131,7 +135,8 @@ if [ $status -ne 0 ]; then
 
 pre-commit: pip-audit rejected the dependencies pinned in uv.lock.
 
-  rerun:  uv export --frozen --no-emit-project --no-default-groups --no-hashes --format requirements-txt |
+  rerun:  uv export --frozen --no-emit-project --no-default-groups --no-hashes \
+              --no-emit-package stimela-ninja --no-emit-package dosho --format requirements-txt |
               uv run --group audit pip-audit --no-deps -r /dev/stdin
   fix:    uv lock --upgrade-package <name>, raising the floor in pyproject.toml
           too if a downstream install could still land on the bad range
