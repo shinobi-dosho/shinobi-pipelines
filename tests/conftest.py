@@ -5,7 +5,9 @@ from __future__ import annotations
 import http.client
 import shutil
 import socket
+import struct
 import tempfile
+import zlib
 from pathlib import Path
 
 import pytest
@@ -19,6 +21,23 @@ def tree(tmp_path: Path) -> Path:
     (tmp_path / "sec" / "sec-report.html").write_text("<html><body>section</body></html>")
     (tmp_path / "plot.png").write_bytes(b"\x89PNG\r\n\x1a\n")
     return tmp_path
+
+
+@pytest.fixture
+def png() -> bytes:
+    """A real PNG: one grey pixel."""
+
+    def chunk(kind: bytes, data: bytes) -> bytes:
+        crc = struct.pack(">I", zlib.crc32(kind + data))
+        return struct.pack(">I", len(data)) + kind + data + crc
+
+    header = struct.pack(">IIBBBBB", 1, 1, 8, 0, 0, 0, 0)
+    return (
+        b"\x89PNG\r\n\x1a\n"
+        + chunk(b"IHDR", header)
+        + chunk(b"IDAT", zlib.compress(b"\x00\x80"))
+        + chunk(b"IEND", b"")
+    )
 
 
 @pytest.fixture

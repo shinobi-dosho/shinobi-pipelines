@@ -14,5 +14,11 @@
 .. automodule:: shinobi_pipelines.report.client
    :members:
 
+.. automodule:: shinobi_pipelines.report.collect
+   :members:
+
+.. automodule:: shinobi_pipelines.report.render
+   :members:
+
 .. automodule:: shinobi_pipelines.report.serve
 ```

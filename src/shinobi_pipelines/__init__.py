@@ -1,7 +1,7 @@
 """shinobi-pipelines -- shared building blocks for worker-based pipelines on Shinobi.
 
-``layout``, ``layout_rt``, ``report.serve`` and ``report.client`` have moved in
-so far; see AGENTS.md for the intended shape.
+``layout``, ``layout_rt``, ``report.serve``, ``report.client``, ``report.collect``
+and ``report.render`` have moved in so far; see AGENTS.md for the intended shape.
 """
 
 __version__ = "0.1.0b1"

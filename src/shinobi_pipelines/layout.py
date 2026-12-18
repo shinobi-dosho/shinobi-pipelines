@@ -10,6 +10,7 @@ have no builders here, because Shinobi writes both.
 from __future__ import annotations
 
 import re
+import urllib.parse
 from collections.abc import Iterable
 from pathlib import Path
 from typing import NamedTuple
@@ -23,6 +24,8 @@ __all__ = [
     "plots_dir",
     "product_name",
     "report_dir",
+    "report_href",
+    "report_index",
     "report_link",
     "report_page",
     "section_dir",
@@ -67,6 +70,11 @@ def report_dir(output: str | Path) -> Path:
     return Path(output) / "report"
 
 
+def report_index(output: str | Path) -> Path:
+    """The report's index page."""
+    return report_dir(output) / "index.html"
+
+
 def report_page(output: str | Path, section: str) -> Path:
     """A section's page in the report."""
     return report_dir(output) / f"{_checked_section(section)}.html"
@@ -75,6 +83,20 @@ def report_page(output: str | Path, section: str) -> Path:
 def report_link(output: str | Path, section: str) -> Path:
     """The symlink to a section's report page, inside the section's directory."""
     return section_dir(output, section) / f"{section}-report.html"
+
+
+def report_href(output: str | Path, target: str | Path) -> str:
+    """The link to ``target`` from a report page, which may be opened as
+    ``report/{section}.html`` or through the section's symlink.
+
+    Both sit one level below ``output``, so the link is ``target`` relative to
+    ``output``, after ``../``. It is percent-encoded, since a product name is
+    free text. Raises ``ValueError`` for a target outside ``output``.
+    """
+    relative = Path(target).relative_to(output)
+    if ".." in relative.parts:
+        raise ValueError(f"{str(target)!r} is not inside {str(output)!r}")
+    return f"../{urllib.parse.quote(relative.as_posix())}"
 
 
 def name_stem(

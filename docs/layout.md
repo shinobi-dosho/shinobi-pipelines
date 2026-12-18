@@ -1,8 +1,8 @@
 # Output layout
 
-Status: draft. The `layout` module implements its paths and names, and
-`layout_rt` names products at run time; the report will be written against
-it.
+Status: draft. The `layout` module implements its paths and names,
+`layout_rt` names products at run time, and the report (`report.collect`
+and `report.render`) reads and writes by it.
 
 This page specifies where a pipeline built on this library puts what it
 produces. Applications and the report get every path from the `layout`
@@ -20,7 +20,7 @@ module; nothing re-derives a path from this page by hand.
   report/                                    the HTML report
     index.html
     {section}.html
-    assets/
+    assets/                                  shared files, when the report has any
   logs-<UTC timestamp>/                      one per run
   logs -> logs-<latest>
   .shinobi/                                  engine state: cache, work, runs, states
@@ -123,9 +123,9 @@ directory is a data product.
 ### The report is one directory
 
 The report lives in `{output}/report/`: an index, one page per section
-and shared assets. Each section directory holds a symlink to its page,
-`{section}-report.html`, so a reader browsing a section finds its report
-there.
+and, when the report has any, shared assets under `assets/`. Each
+section directory holds a symlink to its page, `{section}-report.html`,
+so a reader browsing a section finds its report there.
 
 So that a page works whether it is opened through `report/` or through
 the symlink, every link in a report page is written relative to
