@@ -48,6 +48,33 @@ jobs:
       - name: Run tests
         run: uv run --python ${{ matrix.python-version }} --locked --group tests pytest -q
 
+  # The test job runs the preview step's body with the locked numpy and astropy.
+  # This one runs it where applications do, against the versions in the image.
+  # Selecting no test fails the job, so it cannot pass without running one.
+  preview-image:
+    name: Preview step in its image
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+
+      # 3.12, as in the image: Shinobi pickles the step's inputs, and a Path
+      # pickled by Python 3.13 does not load on 3.12.
+      - name: Install Python
+        run: uv python install 3.12
+
+      # Shinobi's default backend is apptainer; the runner has docker.
+      - name: Run the preview step in its container image
+        env:
+          SHINOBI_BACKEND__DEFAULT: docker
+        run: uv run --python 3.12 --locked --group tests pytest -q -m container
+
   docs:
     name: Docs
     runs-on: ubuntu-latest

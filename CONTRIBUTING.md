@@ -81,6 +81,20 @@ uv run pytest -q
 Assert the shape a real caller depends on, not that construction succeeded. A bug
 fix comes with a regression test that fails without the fix.
 
+An ordinary run leaves out the test that runs the preview step in its container
+image. Run it when you change `report/preview.py` or the image it names:
+
+```bash
+UV_PROJECT_ENVIRONMENT=/tmp/shinobi-pipelines-3.12 \
+  uv run --python 3.12 --locked --group tests pytest -q -m container
+```
+
+It must run from Python 3.11 or 3.12; on 3.13 it fails until Shinobi can send a
+`Path` to the older Python in the image. `UV_PROJECT_ENVIRONMENT` keeps uv from
+replacing your `.venv`. The test uses apptainer, Shinobi's default; with docker,
+set `SHINOBI_BACKEND__DEFAULT=docker`. The first run downloads the image, about
+270 MB.
+
 ## Code style
 
 - **Lint must be clean**: `uv run ruff check src tests docs` should report no errors.

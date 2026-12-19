@@ -2,7 +2,8 @@
 
 Status: draft. The `layout` module implements its paths and names,
 `layout_rt` names products at run time, and the report (`report.collect`
-and `report.render`) reads and writes by it.
+and `report.render`) reads and writes by it. `report.preview` writes the
+previews and image statistics described under "Plots are kept apart".
 
 This page specifies where a pipeline built on this library puts what it
 produces. Applications and the report get every path from the `layout`
@@ -119,6 +120,14 @@ never with their own patterns.
 Diagnostics for people (PNG, HTML plots, previews) go in the section's
 `plots/` directory, named like products. Everything else in the section
 directory is a data product.
+
+The report's preview step writes a PNG of each FITS image it opens, named
+after the image: `{stem}-MFS-image.fits` gives
+`plots/{stem}-MFS-image-preview.png`. Names ending in `-preview.png` in
+`plots/` are reserved for that step, which removes those whose image is
+gone, unreadable or no longer chosen. It writes the statistics of a section's
+images to `{prefix}-{section}-imagestats.json` in the section directory, and
+removes that file when the section has no image to preview.
 
 ### The report is one directory
 

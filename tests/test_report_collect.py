@@ -127,7 +127,6 @@ def test_names_outside_the_layout_are_still_listed(tmp_path):
 def test_image_statistics_are_a_built_in_panel(tmp_path):
     # The document the preview step writes.
     doc = {
-        "section": "selfcal",
         "previewed": 2,
         "not_previewed": 3,
         "images": [
