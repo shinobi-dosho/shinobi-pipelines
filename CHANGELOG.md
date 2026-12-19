@@ -48,3 +48,33 @@ to [Semantic Versioning](https://semver.org/).
   no longer breaks its link, and pages carry no "worker" column.
 - `layout.report_index` and `layout.report_href`: the report's index page,
   and the link to a file from a report page.
+- `report.preview`: `preview_images`, the containerised step that writes a PNG
+  and statistics of each section's FITS images, moved from caracal2. Unlike
+  caracal2's, it:
+  - takes each section's paths from the caller, relative to the output
+    directory, rather than scanning for sections and building names itself;
+  - takes the file names to leave out as `exclude`, where caracal2 has its
+    u=0 images built in;
+  - previews images stored with `BZERO`, `BSCALE` or `BLANK`, which were
+    reported as unreadable;
+  - reports a FITS whose primary HDU has one axis, which failed the step, and
+    says so when the primary HDU has no image;
+  - removes the old preview of an image it can no longer read;
+  - scales on finite pixels only, so an infinite one cannot spoil the
+    preview;
+  - leaves out a wanted image only when it is a wsclean channel image (`-0000-`)
+    whose own `-MFS-` image is also wanted, where caracal2 leaves out every
+    image without `-MFS-` once a section has one with it;
+  - counts in `not_previewed` only what the limit dropped, not the channel
+    images left out;
+  - leaves `section` out of the statistics document.
+
+  **The step needs a host on Python 3.11 or 3.12 for now.** On 3.13 it fails in
+  its container with `No module named 'pathlib._local'`, because Shinobi pickles
+  the step's inputs and the image's Python 3.12 cannot load a `Path` pickled by
+  3.13. The fix belongs in stimela-ninja
+  ([#331](https://github.com/shinobi-dosho/stimela-ninja/issues/331)).
+- `numpy` and `astropy` in the `tests` dependency group, for the preview step's
+  tests. The runtime dependencies are unchanged.
+- A CI job that runs the preview step in its container image. An ordinary
+  `pytest` run leaves that test out; `-m container` selects it.
