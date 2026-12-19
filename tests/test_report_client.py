@@ -133,9 +133,16 @@ def test_the_probe_is_sent_the_socket_directory_unexpanded(monkeypatch):
     _serve()
     probe = captured["probe"]
     assert probe[:3] == ["ssh", "--", "kudu"]
-    assert _helper_args(probe) == ["--probe", "/data/w/output", "0", "", "~/.app/sockets"]
+    assert _helper_args(probe) == [
+        "--probe",
+        "/data/w/output",
+        "0",
+        "",
+        "~/.app/sockets",
+        "report/index.html",
+    ]
     # quoted, so the remote shell leaves `~` for the server to expand
-    assert probe[-1].endswith(" '~/.app/sockets'")
+    assert probe[-1].endswith(" '~/.app/sockets' report/index.html")
 
 
 def test_the_host_cannot_be_read_as_an_ssh_option(monkeypatch):
@@ -178,7 +185,7 @@ def test_what_a_user_sees_while_serving(monkeypatch, capsys):
     _serve(carta=True, carta_port=9112)
     assert capsys.readouterr().out == (
         "serving kudu:/data/w/output\n"
-        "  http://127.0.0.1:9111/\n"
+        "  http://127.0.0.1:9111/report/index.html\n"
         "  CARTA button on every page -> 127.0.0.1:9112 (token added at launch)\n"
         "  Ctrl-C to stop (the remote server stops with the tunnel)\n"
     )
@@ -220,9 +227,24 @@ def test_a_report_that_has_not_been_rendered_warns_but_still_serves(monkeypatch,
     _stub_serve(monkeypatch, captured, probe_out=_probe_json(index=False))
     _serve(index_hint=hint)
     assert capsys.readouterr().err == (
-        f"warning: no index.html in /data/w/output{hint}; serving the directory anyway\n"
+        f"warning: no report/index.html in /data/w/output{hint}; serving the directory anyway\n"
     )
     assert "argv" in captured
+
+
+@pytest.mark.parametrize(
+    ("index", "url"),
+    [(True, "http://127.0.0.1:9111/report/index.html"), (False, "http://127.0.0.1:9111/")],
+)
+def test_the_browser_lands_on_the_report_index(monkeypatch, capsys, index, url):
+    """The index is `report/index.html` in the output layout, not the served
+    root; without one, the directory listing is the landing page."""
+    captured: dict = {}
+    _stub_serve(monkeypatch, captured, probe_out=_probe_json(index=index))
+    monkeypatch.setattr(client, "_open_when_ready", lambda u: captured.setdefault("opened", u))
+    _serve(open_browser=True)
+    assert f"\n  {url}\n" in capsys.readouterr().out
+    assert captured["opened"] == url
 
 
 def test_an_overlong_socket_path_is_refused_before_the_tunnel(monkeypatch):
@@ -392,8 +414,15 @@ def test_the_probe_round_trip_works_through_a_shell(tree, tmp_path, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}{os.pathsep}{os.environ['PATH']}")
     monkeypatch.setenv("HOME", str(home))
 
+    (tree / "report").mkdir()
+    (tree / "report" / "index.html").write_text("<html></html>")
     probe = client._probe_remote(
-        "somehost", str(tree), socket_dir="~/.app/sockets", ports=1, carta_name="python3"
+        "somehost",
+        str(tree),
+        index="report/index.html",
+        socket_dir="~/.app/sockets",
+        ports=1,
+        carta_name="python3",
     )
 
     sockets = home / ".app" / "sockets"

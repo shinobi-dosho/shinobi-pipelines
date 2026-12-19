@@ -25,12 +25,15 @@ import subprocess
 import threading
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 import webbrowser
 from dataclasses import dataclass
 from pathlib import Path
 
 import click
+
+from shinobi_pipelines import layout
 
 __all__ = ["serve_report"]
 
@@ -78,13 +81,15 @@ def _probe_remote(
     host: str,
     directory: str,
     *,
+    index: str,
     socket_dir: str,
     ports: int = 0,
     carta_name: str | None = None,
     directory_hint: str = "",
 ) -> _Probe:
     """Everything the launch needs to know about `host`, in one round trip:
-    that the directory is there, whether it holds a rendered report, a
+    that the directory is there, whether it holds the report's `index` (a
+    path relative to the directory), a
     private directory to put the report socket in, N free TCP ports for
     CARTA, and whether CARTA is installed.
 
@@ -95,7 +100,7 @@ def _probe_remote(
     Raises:
         click.ClickException: If ssh fails, or the remote cannot answer.
     """
-    command = _helper_argv("--probe", directory, ports, carta_name or "", socket_dir)
+    command = _helper_argv("--probe", directory, ports, carta_name or "", socket_dir, index)
     try:
         # `--` ends ssh's own option parsing, so `host` can only ever be read
         # as the destination, never as an option.
@@ -204,7 +209,9 @@ def serve_report(
     `host` goes to ssh as the destination, after ``--``, so it can be anything
     ssh accepts there: `user@host`, or an alias from `~/.ssh/config`.
     `directory` is the path on `host` to serve, absolute or relative to the
-    login directory there.
+    login directory there. It is an output directory laid out as in
+    ``docs/layout.md``: the browser opens on its report index,
+    ``report/index.html``, or on the directory listing when there is none.
 
     `socket_dir` is the directory on `host` the report socket is made in. It
     is absolute or starts with `~` (expanded on `host`, not here), must be
@@ -225,7 +232,7 @@ def serve_report(
     The four hints are appended verbatim to the messages they belong to, so
     an application can name its own options there: `directory_hint` to the
     refusal when `directory` does not exist, `index_hint` to the warning
-    when it holds no `index.html`, `carta_hint` to the warning when the
+    when it holds no report index, `carta_hint` to the warning when the
     CARTA command is not found on `host`, and `port_hint` to the refusal
     when both forwards would use one local port. Each starts with its own
     separator, such as ``" -- "``.
@@ -265,9 +272,13 @@ def serve_report(
             )
         carta_name = words[0]
 
+    # Relative to `directory`: the probe joins it on `host`, and the URL path
+    # is the same, since `directory` is the served root.
+    index = layout.report_index(directory).relative_to(directory).as_posix()
     probe = _probe_remote(
         host,
         directory,
+        index=index,
         socket_dir=socket_dir,
         ports=1 if carta else 0,
         carta_name=carta_name or None,
@@ -282,12 +293,14 @@ def serve_report(
         carta = False
     if not probe.has_index:
         click.echo(
-            f"warning: no index.html in {directory}{index_hint}; serving the directory anyway",
+            f"warning: no {index} in {directory}{index_hint}; serving the directory anyway",
             err=True,
         )
     picked = _free_local_ports(2 if carta else 1)
     local_port = port or picked[0]
     url = f"http://127.0.0.1:{local_port}/"
+    if probe.has_index:
+        url += urllib.parse.quote(index)
     # Named here rather than on the remote so ssh can be told to forward to
     # it before the helper exists; the helper creates and chmods it.
     sock_path = f"{probe.sock_dir.rstrip('/')}/report-{secrets.token_hex(6)}.sock"

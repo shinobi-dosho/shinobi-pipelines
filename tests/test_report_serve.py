@@ -508,7 +508,7 @@ def _mode(path: Path) -> int:
 
 def test_probe_makes_the_socket_directory_owner_only(tree, tmp_path, usual_umask):
     sockets = tmp_path / "home" / ".app" / "sockets"
-    answer = serve.probe(str(tree), 0, "", str(sockets))
+    answer = serve.probe(str(tree), 0, "", str(sockets), "index.html")
     assert answer["sock_dir"] == str(sockets)
     assert answer["sock_dir_error"] == ""
     assert _mode(sockets) == 0o700
@@ -518,7 +518,7 @@ def test_probe_repairs_a_looser_socket_directory(tree, tmp_path, usual_umask):
     sockets = tmp_path / "sockets"
     sockets.mkdir(mode=0o755)
     assert _mode(sockets) == 0o755
-    serve.probe(str(tree), 0, "", str(sockets))
+    serve.probe(str(tree), 0, "", str(sockets), "index.html")
     assert _mode(sockets) == 0o700
 
 
@@ -528,14 +528,14 @@ def test_probe_expands_the_socket_directory_on_this_host(tree, tmp_path, monkeyp
     home = tmp_path / "home"
     home.mkdir()
     monkeypatch.setenv("HOME", str(home))
-    answer = serve.probe(str(tree), 0, "", "~/.app/sockets")
+    answer = serve.probe(str(tree), 0, "", "~/.app/sockets", "index.html")
     assert answer["sock_dir"] == str(home / ".app" / "sockets")
     assert (home / ".app" / "sockets").is_dir()
 
 
 def test_probe_of_a_missing_directory_touches_nothing(tmp_path):
     sockets = tmp_path / "sockets"
-    answer = serve.probe(str(tmp_path / "nope"), 1, "sh", str(sockets))
+    answer = serve.probe(str(tmp_path / "nope"), 1, "sh", str(sockets), "index.html")
     assert answer == {
         "directory": False,
         "index": False,
@@ -547,16 +547,22 @@ def test_probe_of_a_missing_directory_touches_nothing(tmp_path):
     assert not sockets.exists()
 
 
-def test_probe_reports_whether_a_report_is_rendered(tree, tmp_path):
+def test_probe_reports_whether_the_index_it_is_given_exists(tree, tmp_path):
+    """The client names the index, relative to the directory: the layout's
+    `report/index.html`. The server knows no layout of its own."""
     sockets = str(tmp_path / "sockets")
-    assert serve.probe(str(tree), 0, "", sockets)["index"] is True
-    assert serve.probe(str(tree / "sec"), 0, "", sockets)["index"] is False
+    assert serve.probe(str(tree), 0, "", sockets, "report/index.html")["index"] is False
+    (tree / "report").mkdir()
+    (tree / "report" / "index.html").write_text("<html></html>")
+    assert serve.probe(str(tree), 0, "", sockets, "report/index.html")["index"] is True
+    assert serve.probe(str(tree / "sec"), 0, "", sockets, "report/index.html")["index"] is False
+    assert serve.probe(str(tree), 0, "", sockets, "report")["index"] is False
 
 
 def test_probe_reports_an_unusable_socket_directory(tree, tmp_path):
     blocker = tmp_path / "a-file"
     blocker.write_text("")
-    answer = serve.probe(str(tree), 0, "", str(blocker / "sockets"))
+    answer = serve.probe(str(tree), 0, "", str(blocker / "sockets"), "index.html")
     assert answer["directory"] is True
     assert answer["sock_dir"] == ""
     assert answer["sock_dir_error"]
@@ -564,10 +570,10 @@ def test_probe_reports_an_unusable_socket_directory(tree, tmp_path):
 
 def test_probe_picks_distinct_free_ports(tree, tmp_path):
     sockets = str(tmp_path / "sockets")
-    ports = serve.probe(str(tree), 3, "", sockets)["ports"]
+    ports = serve.probe(str(tree), 3, "", sockets, "index.html")["ports"]
     assert len(set(ports)) == 3
     assert all(isinstance(port, int) and port > 0 for port in ports)
-    assert serve.probe(str(tree), 0, "", sockets)["ports"] == []
+    assert serve.probe(str(tree), 0, "", sockets, "index.html")["ports"] == []
 
 
 def test_probe_finds_carta_on_the_path(tree, tmp_path, monkeypatch):
@@ -578,9 +584,12 @@ def test_probe_finds_carta_on_the_path(tree, tmp_path, monkeypatch):
     backend.chmod(0o755)
     monkeypatch.setenv("PATH", f"{bin_dir}{os.pathsep}{os.environ['PATH']}")
     sockets = str(tmp_path / "sockets")
-    assert serve.probe(str(tree), 0, "fake_carta_backend", sockets)["carta"] is True
-    assert serve.probe(str(tree), 0, "definitely-not-a-real-binary", sockets)["carta"] is False
-    assert serve.probe(str(tree), 0, "", sockets)["carta"] is False
+    assert serve.probe(str(tree), 0, "fake_carta_backend", sockets, "index.html")["carta"] is True
+    assert (
+        serve.probe(str(tree), 0, "definitely-not-a-real-binary", sockets, "index.html")["carta"]
+        is False
+    )
+    assert serve.probe(str(tree), 0, "", sockets, "index.html")["carta"] is False
 
 
 def test_probe_mode_prints_one_json_line(tree, tmp_path):
@@ -596,6 +605,7 @@ def test_probe_mode_prints_one_json_line(tree, tmp_path):
             "1",
             "",
             str(sockets),
+            "index.html",
         ],
         capture_output=True,
         text=True,

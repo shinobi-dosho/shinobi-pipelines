@@ -19,7 +19,9 @@ to [Semantic Versioning](https://semver.org/).
   It starts the server over ssh and forwards a local port to it. Unlike
   caracal2, both ssh calls put `--` before the host, and the serving session
   never joins a shared ssh connection (`ControlMaster`), whose master would
-  keep its forwarded ports after the session ends.
+  keep its forwarded ports after the session ends. The served directory is an
+  output directory in the layout: the browser opens on `report/index.html`,
+  where caracal2 opened `index.html` at the served root.
 - `click` (>=8.5.1) as the first runtime dependency, for the client's output
   and errors.
 - `layout_rt.add_runtime_names`: adds a step that names products by the

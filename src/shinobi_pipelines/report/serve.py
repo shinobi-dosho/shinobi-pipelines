@@ -49,6 +49,7 @@ Pos    Value
 2      how many free loopback ports to pick (1 with CARTA, else 0)
 3      the first word of the CARTA command, or ``''``
 4      the socket directory, absolute or starting with ``~``
+5      the report's index, relative to the directory
 =====  ==============================================================
 
 The session serves until stdin reaches EOF, and prints
@@ -324,7 +325,7 @@ def _terminate(proc: subprocess.Popen | None, timeout: float = 10.0) -> None:
             pass
 
 
-def probe(directory: str, ports: int, carta_name: str, socket_dir: str) -> dict:
+def probe(directory: str, ports: int, carta_name: str, socket_dir: str, index: str) -> dict:
     """Everything `client.serve_report` needs to know about this host,
     as one JSON-able dict. Run over ssh before the session proper.
 
@@ -339,7 +340,7 @@ def probe(directory: str, ports: int, carta_name: str, socket_dir: str) -> dict:
     """
     result = {
         "directory": os.path.isdir(directory),
-        "index": os.path.isfile(os.path.join(directory, "index.html")),
+        "index": os.path.isfile(os.path.join(directory, index)),
         "sock_dir": "",
         "sock_dir_error": "",
         "ports": [],
@@ -376,8 +377,8 @@ def probe(directory: str, ports: int, carta_name: str, socket_dir: str) -> dict:
 
 def main(argv: list[str]) -> int:
     if argv and argv[0] == "--probe":
-        directory, ports, carta_name, socket_dir = argv[1], int(argv[2]), argv[3], argv[4]
-        print(json.dumps(probe(directory, ports, carta_name, socket_dir)), flush=True)
+        directory, ports, carta_name, socket_dir, index = argv[1:6]
+        print(json.dumps(probe(directory, int(ports), carta_name, socket_dir, index)), flush=True)
         return 0
 
     directory, sock_path, carta_port, carta_base, carta_command, app_name = argv
