@@ -27,10 +27,10 @@ Third-party material
 --------------------
 
 src/shinobi_pipelines/report/serve.py, src/shinobi_pipelines/report/client.py,
-src/shinobi_pipelines/report/collect.py and src/shinobi_pipelines/report/render.py
-are derived from caracal2 (https://github.com/caracal-pipeline/caracal2), which
-is released under the MIT License. Its copyright and permission notice apply to
-those files:
+src/shinobi_pipelines/report/collect.py, src/shinobi_pipelines/report/preview.py
+and src/shinobi_pipelines/report/render.py are derived from caracal2
+(https://github.com/caracal-pipeline/caracal2), which is released under the MIT
+License. Its copyright and permission notice apply to those files:
 
 Copyright 2026  The CARACal Team
 

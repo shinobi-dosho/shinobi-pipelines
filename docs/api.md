@@ -17,6 +17,9 @@
 .. automodule:: shinobi_pipelines.report.collect
    :members:
 
+.. automodule:: shinobi_pipelines.report.preview
+   :members:
+
 .. automodule:: shinobi_pipelines.report.render
    :members:
 

@@ -2,10 +2,11 @@
 
 Deliberately thin. They hold the import-weight properties in AGENTS.md: the
 top-level package, the report reader and the renderer import without pulling
-in Shinobi or a numeric stack, and the report server -- which runs on a remote
+in Shinobi or a numeric stack; the report server -- which runs on a remote
 host where nothing is installed -- imports nothing beyond the standard library,
-not even click by way of `report/__init__.py`. See AGENTS.md, "Tests describe
-behaviour, not construction".
+not even click by way of `report/__init__.py`; and the preview step, whose
+module runs in an image without this package, imports no sibling. See
+AGENTS.md, "Tests describe behaviour, not construction".
 """
 
 import subprocess
@@ -61,3 +62,21 @@ def test_the_report_server_imports_no_dependency():
         [sys.executable, "-c", code], capture_output=True, text=True, check=True
     ).stdout
     assert out.strip() == "[]"
+
+
+def test_the_preview_step_imports_no_numeric_stack_and_no_sibling():
+    # A fresh interpreter, as above. numpy and astropy are in the step's image
+    # and not on every host that builds the recipe. click is not checked:
+    # Shinobi itself imports it.
+    code = (
+        "import sys, shinobi_pipelines.report.preview\n"
+        "print(sorted({'numpy', 'astropy', 'matplotlib'} & set(sys.modules)))\n"
+        "print(sorted(name for name in sys.modules if name.startswith('shinobi_pipelines')))\n"
+    )
+    out = subprocess.run(
+        [sys.executable, "-c", code], capture_output=True, text=True, check=True
+    ).stdout
+    assert out.splitlines() == [
+        "[]",
+        "['shinobi_pipelines', 'shinobi_pipelines.report', 'shinobi_pipelines.report.preview']",
+    ]
