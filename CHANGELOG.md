@@ -69,10 +69,9 @@ to [Semantic Versioning](https://semver.org/).
     images left out;
   - leaves `section` out of the statistics document.
 
-  **The step needs a host on Python 3.11 or 3.12 for now.** On 3.13 it fails in
-  its container with `No module named 'pathlib._local'`, because Shinobi pickles
-  the step's inputs and the image's Python 3.12 cannot load a `Path` pickled by
-  3.13. The fix belongs in stimela-ninja
+  The Shinobi commit pinned in `uv.lock` supports Python 3.13 hosts. The
+  published `stimela-ninja==0.2.0b1` still fails with `No module named
+  'pathlib._local'` on a Python 3.13 host because the image uses Python 3.12
   ([#331](https://github.com/shinobi-dosho/stimela-ninja/issues/331)).
 - `numpy` and `astropy` in the `tests` dependency group, for the preview step's
   tests. The runtime dependencies are unchanged.

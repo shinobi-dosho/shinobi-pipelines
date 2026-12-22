@@ -64,16 +64,16 @@ jobs:
         with:
           enable-cache: true
 
-      # 3.12, as in the image: Shinobi pickles the step's inputs, and a Path
-      # pickled by Python 3.13 does not load on 3.12.
+      # Exercise a Python 3.13 host against the Python 3.12 image to catch
+      # regressions in loading pickled Paths (stimela-ninja#331).
       - name: Install Python
-        run: uv python install 3.12
+        run: uv python install 3.13
 
       # Shinobi's default backend is apptainer; the runner has docker.
       - name: Run the preview step in its container image
         env:
           SHINOBI_BACKEND__DEFAULT: docker
-        run: uv run --python 3.12 --locked --group tests pytest -q -m container
+        run: uv run --python 3.13 --locked --group tests pytest -q -m container
 
   docs:
     name: Docs
