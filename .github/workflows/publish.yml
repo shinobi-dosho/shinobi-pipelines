@@ -103,7 +103,7 @@ jobs:
 
           import shinobi_pipelines
           from shinobi_pipelines import layout, layout_rt
-          from shinobi_pipelines.report import client, collect, preview, render, serve
+          from shinobi_pipelines.report import client, collect, preview, render, serve, steps
 
           assert shinobi_pipelines.__file__.startswith(sys.prefix), shinobi_pipelines.__file__
           assert layout.product_name is not None
@@ -113,6 +113,7 @@ jobs:
           assert preview.preview_images is not None
           assert render.write_report is not None
           assert serve.main is not None
+          assert steps.add_report is not None
           print(f"shinobi-pipelines {version('shinobi-pipelines')} from {shinobi_pipelines.__file__}")
           PY
 
