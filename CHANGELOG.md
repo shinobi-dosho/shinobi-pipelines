@@ -78,3 +78,8 @@ to [Semantic Versioning](https://semver.org/).
   tests. The runtime dependencies are unchanged.
 - A CI job that runs the preview step in its container image. An ordinary
   `pytest` run leaves that test out; `-m container` selects it.
+- `report.steps.add_report`: adds optional FITS previews and an application-supplied
+  render step to a recipe, returning refs to the report index and output directory.
+  Preview paths are built by a host step at run time, when the output directory
+  and the sections may only then be known. All three steps are uncached, so a
+  rerun reads the current output tree.

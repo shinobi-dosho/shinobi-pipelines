@@ -23,5 +23,8 @@
 .. automodule:: shinobi_pipelines.report.render
    :members:
 
+.. automodule:: shinobi_pipelines.report.steps
+   :members:
+
 .. automodule:: shinobi_pipelines.report.serve
 ```
