@@ -135,7 +135,7 @@ formal convention (Conventional Commits, sign-off/DCO, or CLA) is required.
 
 Provenance for an assistant-assisted commit goes in a commit trailer and never
 in the PR description — see
-[*Attribution: commit trailers yes, PR trailers no*](https://github.com/shinobi-dosho/shinobi-pipelines/blob/main/AGENTS.md#attribution-commit-trailers-yes-pr-trailers-no).
+[*Attribution: commit trailers yes, PR trailers no*](https://github.com/shinobi-dosho/.github/blob/main/AGENTS.md#attribution-commit-trailers-yes-pr-trailers-no).
 
 ## Versioning and releases
 
