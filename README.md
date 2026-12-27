@@ -1,7 +1,7 @@
 # shinobi-pipelines
 
 Shared building blocks for config-driven, worker-based pipeline applications on
-[Shinobi](https://github.com/shinobi-dosho/stimela-ninja): the HTML report,
+[Shinobi](https://github.com/shinobi-dosho/sninja): the HTML report,
 its remote server, and the output layout it reads, with a step that names
 products by that layout when a name depends on a value known only at run time.
 

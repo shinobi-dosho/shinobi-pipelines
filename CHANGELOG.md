@@ -6,6 +6,10 @@ to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- Install the Shinobi engine from the published `sninja` 1.0 beta distribution. The Python import remains `shinobi`.
+
 ### Added
 
 - Initial project skeleton.
